@@ -51,6 +51,47 @@ function cover(b){
  }
  return frame;
 }
+const fileCache=new Map();
+function epub(b){
+ return external('↓ Download EPUB','https://www.gutenberg.org/ebooks/'+b.pg+'.epub3.images','fileLink');
+}
+async function archiveFiles(id){
+ if(!/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(id))return [];
+ if(fileCache.has(id))return fileCache.get(id);
+ const r=await fetch('https://archive.org/metadata/'+id,{signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error('Archive unavailable');
+ const {metadata,files}=await r.json();
+ if(!metadata||metadata.identifier!==id||!Array.isArray(files))throw Error('Missing record');
+ if(['true','1'].includes(String(metadata['access-restricted-item']).toLowerCase()))return [];
+ const found=[];
+ for(const type of ['pdf','epub']){
+  const f=files.find(x=>!x.private && !/encrypted|restricted|lcpdf|_bw\.pdf/i.test(x.name+' '+x.format)
+   && !x.name.includes('/') && x.name.toLowerCase().endsWith('.'+type) && Number(x.size)>0);
+  if(f)found.push({label:'↓ Download '+type.toUpperCase()+' · '+(Number(f.size)/1048576).toFixed(1)+' MB',
+   url:'https://archive.org/download/'+id+'/'+encodeURIComponent(f.name)+'?download=1'});
+ }
+ fileCache.set(id,found);
+ return found;
+}
+async function downloads(b,box){
+ box.textContent='Checking available downloads…';
+ const ids=[...new Set([b.ia,...(b.alternates||[])])].filter(Boolean).slice(0,3);
+ let failed=false;
+ for(const id of ids){
+  try{
+   const files=await archiveFiles(id);
+   if(!box.isConnected)return;
+   if(!files.length)continue;
+   box.replaceChildren(el('small','','INTERNET ARCHIVE'));
+   for(const file of files)box.append(external(file.label,file.url,'fileLink'));
+   box.append(external('View this edition ↗','https://archive.org/details/'+encodeURIComponent(id)));
+   box.append(el('div','','If a PDF opens in your browser, use Save or Share to keep a copy.'));
+   return;
+  }catch{failed=true}
+ }
+ box.textContent=failed?'Could not check all downloads. ':'No public PDF or EPUB found in the editions checked.';
+ if(failed)box.append(button('Try again',()=>downloads(b,box),'outline'));
+}
 function render(books){
  grid.replaceChildren();
  for(const b of books){
@@ -59,24 +100,29 @@ function render(books){
  open.append(cover(b),el('span','title',b.title),el('span','author',b.author));
  mark.dataset.id=b.id;mark.dataset.title=b.title;
  mark.innerHTML='<svg width="18" height="20" viewBox="0 0 20 22" aria-hidden="true"><path d="M4 2H16V20L10 16 4 20Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
- card.append(open,mark);grid.append(card);
+ card.append(open,mark);
+ if(b.pg)card.append(epub(b));
+ else if(b.ia)card.append(button('↓ Check downloads',()=>details(b),'checkFiles'));
+ grid.append(card);
  }
  update();
 }
 function details(b){
  const info=el('div'),actions=el('div','actions');
  info.append(el('small','',b.pg?'PROJECT GUTENBERG':'OPEN LIBRARY'),el('h3','',b.title),el('p','',b.author),
- el('p','',[b.year&&'First published '+b.year,b.count&&b.count+' editions',b.access].filter(Boolean).join(' · ')));
+ el('p','',[b.year&&'First published '+b.year,b.count&&b.count+(b.count===1?' edition':' editions'),b.access].filter(Boolean).join(' · ')));
  if(b.pg){
  const url='https://www.gutenberg.org/ebooks/'+b.pg;
- actions.append(external('Read online ↗',url+'.html.images','solid'),external('EPUB ↓',url+'.epub3.images','outline'));
+ actions.append(external('Read online ↗',url+'.html.images','solid'),epub(b));
  }else{
  actions.append(external('View editions ↗','https://openlibrary.org/works/'+b.id,'solid'));
  if(b.ia)actions.append(external('Read on Archive ↗','https://archive.org/details/'+encodeURIComponent(b.ia),'outline'));
  }
  const save=button(saved(b)?'Remove from shelf':'Save to shelf',()=>{toggle(b);save.textContent=saved(b)?'Remove from shelf':'Save to shelf'},'outline');
  actions.append(save);info.append(actions);
- if(!b.pg)info.append(el('p','','Reading and borrowing options vary by edition.'));
+ if(b.ia){
+  const box=el('div','files');box.setAttribute('role','status');info.append(box);downloads(b,box);
+ }else if(!b.pg)info.append(el('p','','Reading and borrowing options vary by edition.'));
  $('#details').replaceChildren(cover(b),info);modal.showModal();
 }
 $('#close').onclick=()=>modal.close();
@@ -113,7 +159,7 @@ async function search(p=1){
  id:d.key.split('/').pop(),title:d.title||'Untitled',author:d.author_name?.slice(0,3).join(', ')||'Unknown author',
  year:d.first_publish_year,count:d.edition_count,cover:d.cover_i,
  access:({public:'Free to read',borrowable:'Borrowing available',printdisabled:'Restricted access'})[d.ebook_access],
- ia:d.ebook_access==='public'?d.ia?.[0]:null}));
+ ia:d.ebook_access==='public'||d.public_scan_b===true?d.ia?.[0]:null,alternates:d.ia?.slice(1,3)}));
  render(books);
  notice.textContent=books.length?data.numFound.toLocaleString()+' matches · Page '+p:'No matches. Try fewer words or remove a filter.';
  if(p>1)pages.append(button('← Previous',()=>go(p-1)));

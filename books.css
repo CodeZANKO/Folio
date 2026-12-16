@@ -62,3 +62,10 @@ footer a,#notice a{text-decoration:underline}
 @media(max-width:620px){.art{display:none}nav{font-size:12px;gap:12px;height:65px}.brand{font-size:26px}.brand svg{display:none}#hero{margin:18px 0 28px;padding:21px 15px}h1{font-size:clamp(28px,8vw,40px)}p{font-size:14px}form{display:grid;grid-template-columns:100px 1fr}form .solid{grid-column:1/-1;margin-top:6px;padding:10px}#term{width:100%;font-size:16px;padding:6px}.chips button{font-size:12px;padding:5px 9px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}#details{display:block}#details .frame{width:120px;margin:auto}#filters{gap:6px}.title{font-size:17px}nav b{padding:2px 4px}}
 .frame{grid-template-rows:100%;grid-template-columns:100%}
 @media(max-width:380px){nav{gap:8px;font-size:11px}.brand{font-size:22px}}
+.fileLink,.checkFiles{display:block;width:100%;padding:10px 6px;text-align:center;border-radius:9px;background:#e2eee5;color:#164537;font:600 14px system-ui}
+article>.fileLink,.checkFiles{margin-top:12px}
+.fileLink:hover,.checkFiles:hover{background:#c9e2d2;color:#163e36}
+.files{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;display:grid;gap:10px;font-size:14px}
+.files .fileLink,.actions .fileLink{background:#175742;color:white}
+.files .fileLink:hover,.actions .fileLink:hover{background:#266e56}
+.files div{font-size:13px;color:#536961}
