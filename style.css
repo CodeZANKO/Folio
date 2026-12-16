@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:auto;padding:0 5vw;background:#f7f6ef;color:#173f35;font:16px/1.55 system-ui}
+header,form div,article{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:20px 0;border-bottom:1px solid #dadfd6}
+strong{font:bold 30px Georgia}
+span{font:bold 11px system-ui;letter-spacing:2px}
+main{max-width:660px;margin:9vh auto;text-align:center}
+h1{font:normal clamp(34px,6vw,56px) Georgia;letter-spacing:-.04em;margin:14px 0 4px}
+p,details{color:#50665d;margin:8px 0}
+section{margin:30px 0 20px;background:white;border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 35px #143c3010;border:1px solid #e0e4da;text-align:left}
+label,summary{font-weight:600;font-size:14px}
+form div{margin-top:9px}
+input,button,a{font:inherit;border-radius:10px;padding:13px 17px}
+input{border:1px solid #bac9c1;flex:1;min-width:0}
+button,a{background:#165540;color:white;border:0;cursor:pointer;font-weight:600;text-decoration:none}
+button:hover,a:hover{background:#267558}
+button:disabled{opacity:.55}
+summary{cursor:pointer;margin-bottom:8px}
+details,article,#tab,[role=status]{font-size:14px}
+article{margin-top:14px;padding-top:14px;border-top:1px solid #dde5df;overflow-wrap:anywhere}
+a{flex:none;padding:9px 14px}
+#tab{margin-top:12px}
+p:empty{display:none}
+@media(max-width:540px){form div{display:grid;grid-template-columns:100%}main{margin:5vh auto}article{flex-direction:column;align-items:stretch}a{text-align:center}}
