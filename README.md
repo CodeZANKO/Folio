@@ -1,7 +1,9 @@
 # Folio
-Extract the ZIP and open index.html in a modern browser. Paste a full HTTPS URL and choose Find PDFs. For a direct PDF choose Download PDF. For page results open the link and use the browser's Save or Download command.
+[Open Folio](https://codezanko.github.io/Folio/)
 
-## Optional desktop Chrome extension
-Open chrome://extensions, enable Developer mode, choose Load unpacked and select the Folio folder containing manifest.json. Visit the book page, open Folio from Extensions and click Scan current tab. This reads links in the current page only when requested.
+Search Open Library by keyword, title, author, subject or ISBN. Filter editions by language or free reading availability, sort results, and bookmark books in browser storage. The home collection links to Project Gutenberg. Check local copyright and borrowing conditions.
 
-External requests can fail due to CORS, login requirements, or the 60-second timeout. The tab scanner can find links already loaded by the page. It cannot extract protected content, images of pages, or links hidden inside other frames. Only download books you have permission to save.
+Open index.html or serve the folder with any static web server. Search requires an internet connection. Search terms go to Open Library. Covers come from Open Library and Project Gutenberg. Clearing site data removes bookmarks.
+
+## PDF finder
+Open pdf.html for direct PDF links or pages that allow cross-origin access. For an optional desktop Chrome extension, open chrome://extensions, enable Developer mode, choose Load unpacked and select this project folder. Click Scan current tab on the book page. Only save files you have permission to download. Protected viewers and hidden page images are unsupported.

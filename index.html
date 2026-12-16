@@ -1,21 +1,35 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Folio • PDF finder</title><link rel="stylesheet" href="style.css">
-<header><strong>◩ Folio</strong><span>PDF FINDER</span></header>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio — Book search & discovery</title>
+<link rel="stylesheet" href="books.css"><script defer src="books.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M1 5Q12 4 16 10V33Q9 27 1 28ZM19 10Q25 4 34 5V28Q25 27 19 33Z"/><path fill="#c66139" d="M16 7L25 0V5L18 10Z"/></svg>Folio</a>
+<button id="home" class="active">Discover</button><button id="shelf">My shelf <b>0</b></button><a href="pdf.html">PDF finder ↗</a></nav></header>
 <main>
-<svg width="144" height="98" viewBox="0 0 144 98" aria-hidden="true">
-<g stroke="#183f35" stroke-width="3" stroke-linejoin="round">
-<path fill="#84b49b" d="M12 28L72 43 132 28V83L72 94 12 83Z"/>
-<path fill="#fffdfa" d="M20 18Q49 16 72 35Q95 16 124 18V73Q97 71 72 89Q47 71 20 73ZM72 35V89"/>
-<path fill="none" d="M30 35Q45 35 60 44M30 46Q45 46 60 55M30 57Q45 57 60 66"/>
-<circle fill="#ffbc78" cx="101" cy="28" r="25"/><path fill="none" d="M101 14V40L90 29M101 40L112 29"/>
-</g></svg>
-<h1>Save your e-book</h1>
-<p>Paste a PDF link or search a book page for PDF files.</p>
-<section>
-<form><label for="url">Book or PDF link</label><div><input id="url" type="url" required placeholder="https://example.org/book" autocomplete="off"><button>Find PDFs</button></div></form>
-<button id="tab" hidden>Scan current tab</button>
-<p role="status"></p><div id="results"></div>
+<section id="hero">
+<svg class="art" viewBox="0 0 360 260" aria-hidden="true">
+<circle cx="203" cy="132" r="120" fill="#ecd7af"/>
+<g stroke="#214b42" stroke-width="3" fill="none"><path d="M279 189Q251 97 315 41M273 151Q310 115 328 117M277 98L257 56"/>
+<g fill="#427560"><path d="M283 88Q277 40 331 29Q328 70 283 88M278 105Q235 93 248 44Q278 68 278 105M281 143Q302 92 350 110Q322 144 281 143"/></g>
+<g transform="translate(47 177)"><rect width="262" height="49" rx="11" fill="#184d43"/><path d="M255 7H149Q129 24 149 42H255Q248 24 255 7" fill="#fff5dc"/><path stroke="#efbc71" d="M16 5V44M24 5V44M112 5V44M120 5V44"/></g>
+<g transform="translate(77 133)"><rect width="208" height="44" rx="9" fill="#d86e42"/><path d="M202 6H88Q72 22 88 38H202Q194 21 202 6" fill="#fff6df"/><path fill="#edb747" d="M133 18H151V57L142 49L133 57Z"/></g>
+<g transform="translate(29 93) rotate(-13)"><rect width="209" height="42" rx="8" fill="#e9ae48"/><path d="M203 6H94Q79 21 94 36H203Q195 21 203 6" fill="#fff8e8"/><path d="M16 3V39M23 3V39M39 21H68"/></g></g>
+<path fill="#c46237" d="M46 17L51 36 67 41 51 46 46 65 41 46 25 41 41 36ZM338 161L342 173 353 177 342 181 338 193 334 181 323 177 334 173Z"/>
+</svg>
+<small>THE BOOK EXPLORER</small><h1>Find your next <em>read.</em></h1>
+<p>Explore books by title, author, subject or ISBN.</p>
+<form id="search"><select id="mode" aria-label="Search by"><option value="q">All fields</option><option value="title">Title</option><option value="author">Author</option><option value="subject">Subject</option><option value="isbn">ISBN</option></select><input id="term" type="search" placeholder="Search for a book…" aria-label="Search books" required maxlength="150" dir="auto"><button class="solid">Search</button></form>
+<div class="chips"><button>Veterinary medicine</button><button>Anatomy</button><button>Fiction</button><button>History</button><button>Programming</button></div>
 </section>
-<details><summary>Having trouble finding a PDF?</summary>Some sites block external requests. Try the optional Chrome extension included with Folio, or open the original link and use the site's download button. Only save books you have permission to download.</details>
-</main><script src="app.js"></script></html>
+<section id="catalog">
+<div class="heading"><div><small id="source"></small><h2></h2></div>
+<div id="filters" hidden><select id="language" aria-label="Book language"><option value="">All languages</option><option value="eng">English</option><option value="ara">Arabic</option><option value="kur">Kurdish</option><option value="tur">Turkish</option><option value="fre">French</option><option value="ger">German</option><option value="spa">Spanish</option></select><select id="sort" aria-label="Sort results"><option value="">Relevance</option><option value="new">Newest</option><option value="old">Oldest</option></select><label><input type="checkbox" id="free"> Free to read</label></div></div>
+<div id="notice" role="status"></div><div id="grid"></div><div id="pages"></div>
+</section>
+</main>
+<dialog><button id="close" aria-label="Close">×</button><div id="details"></div></dialog>
+<footer>Catalog by <a href="https://openlibrary.org">Open Library</a> · Free classics from <a href="https://www.gutenberg.org">Project Gutenberg</a> · Shelf saved on this device</footer>
+</body></html>

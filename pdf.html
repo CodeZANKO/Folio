@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio • PDF finder</title><link rel="stylesheet" href="style.css">
+<header><a href="index.html">← Book search</a><span>PDF FINDER</span></header>
+<main>
+<svg width="144" height="98" viewBox="0 0 144 98" aria-hidden="true">
+<g stroke="#183f35" stroke-width="3" stroke-linejoin="round">
+<path fill="#84b49b" d="M12 28L72 43 132 28V83L72 94 12 83Z"/>
+<path fill="#fffdfa" d="M20 18Q49 16 72 35Q95 16 124 18V73Q97 71 72 89Q47 71 20 73ZM72 35V89"/>
+<path fill="none" d="M30 35Q45 35 60 44M30 46Q45 46 60 55M30 57Q45 57 60 66"/>
+<circle fill="#ffbc78" cx="101" cy="28" r="25"/><path fill="none" d="M101 14V40L90 29M101 40L112 29"/>
+</g></svg>
+<h1>Save your e-book</h1>
+<p>Paste a PDF link or search a book page for PDF files.</p>
+<section>
+<form><label for="url">Book or PDF link</label><div><input id="url" type="url" required placeholder="https://example.org/book" autocomplete="off"><button>Find PDFs</button></div></form>
+<button id="tab" hidden>Scan current tab</button>
+<p role="status"></p><div id="results"></div>
+</section>
+<details><summary>Having trouble finding a PDF?</summary>Some sites block external requests. Try the optional Chrome extension included with Folio, or open the original link and use the site's download button. Only save books you have permission to download.</details>
+</main><script src="app.js"></script></html>
