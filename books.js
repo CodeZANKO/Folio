@@ -14,7 +14,7 @@ const classics=[
 [120,'Treasure Island','Robert Louis Stevenson',1883]
 ].map(([id,title,author,year])=>({id:'pg'+id,pg:id,title,author,year}));
 let shelf=[],view='home',page=1,request,query='',mode='q';
-try{shelf=JSON.parse(localStorage.getItem('folio:shelf')||'[]').filter(b=>/^pg\d+$|^OL\d+W$/.test(b.id))}catch{}
+try{shelf=JSON.parse(localStorage.getItem('folio:shelf')||'[]').filter(b=>/^(ia:|doi:)|^pg\d+$|^OL\d+W$/.test(b.id))}catch{}
 const grid=$('#grid'),notice=$('#notice'),pages=$('#pages'),modal=$('dialog');
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 function button(label,fn,cls=''){
@@ -43,10 +43,10 @@ function cover(b){
  const frame=el('div','frame'),book=el('div','cover');
  book.style.setProperty('--tone',['#963f30','#25574c','#224969','#70547e','#835321'][b.title.length%5]);
  book.append(el('span','',b.title));frame.append(book);
- if(b.cover||b.pg){
+ if(b.cover||b.pg||b.source==="ia"){
  const img=new Image();img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
  img.onerror=()=>img.remove();img.onload=()=>{if(img.naturalWidth<10)img.remove();else book.firstChild.remove()};
- img.src=b.pg?'https://www.gutenberg.org/cache/epub/'+b.pg+'/pg'+b.pg+'.cover.medium.jpg':'https://covers.openlibrary.org/b/id/'+b.cover+'-M.jpg?default=false';
+ img.src=b.source==='ia'?'https://archive.org/services/img/'+encodeURIComponent(b.ia):b.pg?'https://www.gutenberg.org/cache/epub/'+b.pg+'/pg'+b.pg+'.cover.medium.jpg':'https://covers.openlibrary.org/b/id/'+b.cover+'-M.jpg?default=false';
  book.append(img);
  }
  return frame;
@@ -109,11 +109,15 @@ function render(books){
 }
 function details(b){
  const info=el('div'),actions=el('div','actions');
- info.append(el('small','',b.pg?'PROJECT GUTENBERG':'OPEN LIBRARY'),el('h3','',b.title),el('p','',b.author),
- el('p','',[b.year&&'First published '+b.year,b.count&&b.count+(b.count===1?' edition':' editions'),b.access].filter(Boolean).join(' · ')));
+ info.append(el('small','',b.pg?'PROJECT GUTENBERG':names[b.source||'ol'].toUpperCase()),el('h3','',b.title),el('p','',b.author),
+ el('p','',[b.year&&(b.source?'Year ':'First published ')+b.year,b.count&&b.count+(b.count===1?' edition':' editions'),b.access].filter(Boolean).join(' · ')));
  if(b.pg){
  const url='https://www.gutenberg.org/ebooks/'+b.pg;
  actions.append(external('Read online ↗',url+'.html.images','solid'),epub(b));
+ }else if(b.source==='cr'){
+ actions.append(external('Open publisher ↗','https://doi.org/'+encodeURI(b.doi).replaceAll('#','%23'),'solid'));
+ }else if(b.source==='ia'){
+ actions.append(external('View on Archive ↗','https://archive.org/details/'+encodeURIComponent(b.ia),'solid'));
  }else{
  actions.append(external('View editions ↗','https://openlibrary.org/works/'+b.id,'solid'));
  if(b.ia)actions.append(external('Read on Archive ↗','https://archive.org/details/'+encodeURIComponent(b.ia),'outline'));
@@ -122,7 +126,7 @@ function details(b){
  actions.append(save);info.append(actions);
  if(b.ia){
   const box=el('div','files');box.setAttribute('role','status');info.append(box);downloads(b,box);
- }else if(!b.pg)info.append(el('p','','Reading and borrowing options vary by edition.'));
+ }else if(!b.pg)info.append(el('p','',b.doi?'Access depends on the publisher.':'Reading and borrowing options vary by edition.'));
  $('#details').replaceChildren(cover(b),info);modal.showModal();
 }
 $('#close').onclick=()=>modal.close();
@@ -132,7 +136,7 @@ function show(next){
  $('#home').classList.toggle('active',next==='home');
  $('#shelf').classList.toggle('active',next==='shelf');
  $('#hero').hidden=next==='shelf';$('#filters').hidden=next!=='search';
- pages.replaceChildren();notice.replaceChildren();grid.replaceChildren();
+ $('#other').replaceChildren();pages.replaceChildren();notice.replaceChildren();grid.replaceChildren();
  $('#source').textContent=next==='home'?'FREE TO READ':next==='shelf'?'SAVED IN THIS BROWSER':'OPEN LIBRARY';
  $('h2').textContent=next==='home'?'Classic essentials':next==='shelf'?'My shelf':'Results for “'+query+'”';
  if(next==='home')render(classics);
@@ -141,29 +145,87 @@ function show(next){
  if(!shelf.length)notice.append('Your shelf is empty. Use a bookmark to save a book. ',button('Browse books',()=>show('home'),'outline'));
  }
 }
+const library=$('#library');
+const names={ol:'Open Library',ia:'Internet Archive',cr:'Crossref Books'};
+function sourceOptions(){
+ const source=library.value;
+ for(const option of $('#mode').options)option.disabled=source==='cr'&&option.value==='subject';
+ if($('#mode').selectedOptions[0].disabled)$('#mode').value='q';
+ $('#filters').hidden=source!=='ol'||view!=='search';
+ $('#other').replaceChildren();
+}
+function elsewhere(){
+ const q=encodeURIComponent(query);
+ const box=$('#other');
+ box.replaceChildren('Also search');
+ for(const [name,url] of [['Google Books','https://books.google.com/books?q='],['WorldCat','https://search.worldcat.org/search?q='],['Project Gutenberg','https://www.gutenberg.org/ebooks/search/?query=']]){
+  box.append(external(name+' ↗',url+q));
+ }
+}
+async function catalog(source,p,signal){
+ const start=(p-1)*24;
+ if(source==='ia'){
+  const field={title:'title:',author:'creator:',subject:'subject:',isbn:'isbn:',q:''}[mode];
+  const term=query.replace(/["\\]/g,' ').trim();
+  const params=new URLSearchParams({q:field+'"'+term+'" AND mediatype:texts','fl[]':'identifier,title,creator,year',rows:24,page:p,output:'json'});
+  const r=await fetch('https://archive.org/advancedsearch.php?'+params,{signal});
+  if(!r.ok)throw Error();
+  const {response}=await r.json();
+  return {total:response.numFound,books:response.docs.map(d=>({
+   id:'ia:'+d.identifier,source,ia:d.identifier,title:String(d.title||'Untitled'),
+   author:[d.creator].flat().filter(Boolean).join(', ')||'Unknown author',year:d.year
+  }))};
+ }
+ const field={title:'query.title',author:'query.author',q:'query',subject:'query'}[mode];
+ const params=new URLSearchParams({rows:24,offset:start,filter:'type:book'});
+ if(mode==='isbn')params.set('filter','type:book,isbn:'+query);
+ else params.set(field,query);
+ const r=await fetch('https://api.crossref.org/works?'+params,{signal});
+ if(!r.ok)throw Error();
+ const {message}=await r.json();
+ return {total:message['total-results'],books:message.items.map(d=>({
+  id:'doi:'+d.DOI,source,doi:d.DOI,title:d.title?.[0]||'Untitled',
+  author:d.author?.slice(0,3).map(a=>a.name||[a.given,a.family].filter(Boolean).join(' ')).join(', ')||d.publisher||'Unknown author',
+  year:d.published?.['date-parts']?.[0]?.[0]
+ }))};
+}
+library.onchange=()=>{
+ sourceOptions();
+ if(view==='search'&&$('#term').value.trim())$('#search').requestSubmit();
+};
 async function search(p=1){
  show('search');page=p;
+ const source=library.value;
+ $('#source').textContent=names[source].toUpperCase();
+ $('#filters').hidden=source!=='ol';
+ elsewhere();
  const controller=request=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),18000);
  const args=new URLSearchParams({[mode]:query,limit:24,page:p,fields:'key,title,author_name,cover_i,first_publish_year,edition_count,ebook_access,ia,public_scan_b'});
  if($('#language').value)args.set('language',$('#language').value);
  if($('#sort').value)args.set('sort',$('#sort').value);
  if($('#free').checked)args.set('public_scan_b','true');
- notice.textContent='Searching Open Library…';
+ notice.textContent='Searching '+names[source]+'…';
  try{
+ let books,total;
+ if(source!=='ol'){
+ ({books,total}=await catalog(source,p,controller.signal));
+ }else{
  const r=await fetch('https://openlibrary.org/search.json?'+args,{signal:controller.signal});
  if(!r.ok)throw Error(r.status);
  const data=await r.json();
  if(request!==controller||view!=='search')return;
- const books=data.docs.filter(d=>/^\/works\/OL\d+W$/.test(d.key)).map(d=>({
+ total=data.numFound;books=data.docs.filter(d=>/^\/works\/OL\d+W$/.test(d.key)).map(d=>({
  id:d.key.split('/').pop(),title:d.title||'Untitled',author:d.author_name?.slice(0,3).join(', ')||'Unknown author',
  year:d.first_publish_year,count:d.edition_count,cover:d.cover_i,
  access:({public:'Free to read',borrowable:'Borrowing available',printdisabled:'Restricted access'})[d.ebook_access],
  ia:d.ebook_access==='public'||d.public_scan_b===true?d.ia?.[0]:null,alternates:d.ia?.slice(1,3)}));
+ }
+ if(request!==controller||view!=='search')return;
  render(books);
- notice.textContent=books.length?data.numFound.toLocaleString()+' matches · Page '+p:'No matches. Try fewer words or remove a filter.';
+ notice.textContent=books.length?total.toLocaleString()+' matches · Page '+p:'No matches. Try fewer words or remove a filter.';
  if(p>1)pages.append(button('← Previous',()=>go(p-1)));
- if(p*24<data.numFound)pages.append(button('Next page →',()=>go(p+1)));
+ if(p*24<total && (source!=="cr"||p<416))pages.append(button('Next page →',()=>go(p+1)));
  }catch(err){
  if(request!==controller||view!=='search')return;
  notice.replaceChildren('The catalog is unavailable. ',button('Retry',()=>search(p),'outline'),' ',external('Search on Open Library ↗','https://openlibrary.org/search?'+args));
@@ -178,7 +240,7 @@ $('#search').onsubmit=e=>{
  search();
 };
 document.querySelectorAll('.chips button').forEach(n=>n.onclick=()=>{
- $('#term').value=n.textContent;$('#mode').value='subject';$('#search').requestSubmit()
+ $('#term').value=n.textContent;$('#mode').value=library.value==='cr'?'q':'subject';$('#search').requestSubmit()
 });
 $('#home').onclick=()=>{$('#search').reset();$('#free').checked=false;$('#sort').value=$('#language').value='';show('home')};
 $('#shelf').onclick=()=>show('shelf');

@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Folio — Book search & discovery</title>
-<link rel="stylesheet" href="books.css?v=download1"><script defer src="books.js?v=download1"></script>
+<link rel="icon" type="image/png" href="folio.png"><link rel="apple-touch-icon" href="folio.png"><meta name="theme-color" content="#163e36"><title>Folio — Book search & discovery</title>
+<link rel="stylesheet" href="books.css?v=lib2"><script defer src="books.js?v=lib2"></script>
 </head>
 <body>
-<header><nav><a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M1 5Q12 4 16 10V33Q9 27 1 28ZM19 10Q25 4 34 5V28Q25 27 19 33Z"/><path fill="#c66139" d="M16 7L25 0V5L18 10Z"/></svg>Folio</a>
-<button id="home" class="active">Discover</button><button id="shelf">My shelf <b>0</b></button><a href="pdf.html">PDF finder ↗</a></nav></header>
+<header><nav><a class="brand" href="./"><img src="folio.png" width="36" height="36" alt="">Folio</a>
+<button id="home" class="active">Discover</button><button id="shelf">My shelf <b>0</b></button><a href="pdf.html">PDF finder ↗</a><a href="about.html">About</a></nav></header>
 <main>
 <section id="hero">
 <svg class="art" viewBox="0 0 360 260" aria-hidden="true">
@@ -21,15 +21,15 @@
 </svg>
 <small>THE BOOK EXPLORER</small><h1>Find your next <em>read.</em></h1>
 <p>Explore books by title, author, subject or ISBN.</p>
+<label class="libraries">Search in <select id="library"><option value="ol">Open Library</option><option value="ia">Internet Archive</option><option value="cr">Crossref Books</option></select></label>
 <form id="search"><select id="mode" aria-label="Search by"><option value="q">All fields</option><option value="title">Title</option><option value="author">Author</option><option value="subject">Subject</option><option value="isbn">ISBN</option></select><input id="term" type="search" placeholder="Search for a book…" aria-label="Search books" required maxlength="150" dir="auto"><button class="solid">Search</button></form>
 <div class="chips"><button>Veterinary medicine</button><button>Anatomy</button><button>Fiction</button><button>History</button><button>Programming</button></div>
 </section>
 <section id="catalog">
 <div class="heading"><div><small id="source"></small><h2></h2></div>
 <div id="filters" hidden><select id="language" aria-label="Book language"><option value="">All languages</option><option value="eng">English</option><option value="ara">Arabic</option><option value="kur">Kurdish</option><option value="tur">Turkish</option><option value="fre">French</option><option value="ger">German</option><option value="spa">Spanish</option></select><select id="sort" aria-label="Sort results"><option value="">Relevance</option><option value="new">Newest</option><option value="old">Oldest</option></select><label><input type="checkbox" id="free"> Free to read</label></div></div>
-<div id="notice" role="status"></div><div id="grid"></div><div id="pages"></div>
+<div id="other"></div><div id="notice" role="status"></div><div id="grid"></div><div id="pages"></div>
 </section>
 </main>
 <dialog><button id="close" aria-label="Close">×</button><div id="details"></div></dialog>
-<footer>Catalog by <a href="https://openlibrary.org">Open Library</a> · Free classics from <a href="https://www.gutenberg.org">Project Gutenberg</a> · Shelf saved on this device</footer>
-</body></html>
+<footer><a href="about.html">About the creator</a> · Open Library · Internet Archive · Crossref · Project Gutenberg · Shelf saved on this device</footer></body></html>
