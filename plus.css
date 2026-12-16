@@ -52,3 +52,54 @@ button:disabled{opacity:.55;cursor:default}
 [dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{letter-spacing:0;line-height:1.4}
 [dir=rtl] nav{font-size:14px}
 @media(max-width:720px){[dir=rtl] nav{font-size:12px}.tools .solid{white-space:nowrap}}
+
+/* Folio account entry */
+#panel.authentication{width:min(860px,94vw);padding:0;border-radius:24px;border:0;background:var(--page);box-shadow:0 26px 90px #041e1b50;overscroll-behavior:contain}
+.authentication::backdrop{background:#0a211e99;backdrop-filter:blur(7px)}
+.authentication .bar{margin:0}
+.authentication #heading{display:none}
+.authentication #dismiss{position:absolute;inset-inline-end:16px;top:16px;background:var(--soft);color:var(--ink);border-radius:50%;width:34px;height:34px;font:24px/1 system-ui;z-index:3}
+.authShell{display:grid;grid-template-columns:42% minmax(0,1fr);min-height:530px}
+.authArt{background:#123322 url(reading-room.webp) center center/cover no-repeat;display:flex;align-items:flex-start;justify-content:center;padding:38px 0}
+.authArt span{display:flex;align-items:center;gap:9px;color:#fff6dd;font:bold 39px Georgia;letter-spacing:-1.6px}
+.authArt img{border-radius:10px}
+#panel .authForm{padding:58px clamp(28px,5vw,60px) 45px;align-content:center;gap:20px;margin:0;background:none}
+.authIntro{margin-bottom:6px}
+.authIntro h3{font:normal 42px/1.13 Georgia;letter-spacing:-1.4px;margin:0 0 10px}
+.authIntro p,.authSwitch,#authHint{color:var(--muted);line-height:1.55}
+.authField label{display:block;font-weight:600;margin:0 0 7px}
+.authInput{display:flex;align-items:center;border:1px solid #a7b5ad;border-radius:12px;padding-inline-start:14px;gap:11px;background:var(--panel);color:var(--muted)}
+.authInput:focus-within{outline:3px solid #549f7a35;border-color:#4c9371}
+#panel .authInput input{flex:1;width:100%;font:16px system-ui;line-height:1.4;padding:13px 0;border:none;background:transparent;color:var(--ink);outline:none;border-radius:0}
+.authInput svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;flex-shrink:0}
+#reveal{display:grid;place-items:center;width:44px;height:44px;flex:none}
+#authHint,#authStatus{font-size:13px}
+#authHint:not(:empty){margin-top:6px}
+#authHint:empty,#authStatus:empty{display:none}
+#authStatus{background:#c45d3212;color:var(--accent);border-radius:10px;padding:10px}
+#authStatus.success{color:var(--ink);background:var(--soft)}
+#authSubmit{font-size:16px;padding:15px;border-radius:12px;margin-top:4px}
+.authSwitch{font-size:14px;text-align:center}
+#authMode{font-weight:650;color:var(--accent);padding:4px}
+.authSwitch button:hover{text-decoration:underline}
+[dir=rtl] .authIntro h3{font:600 32px/1.45 system-ui;letter-spacing:0}
+@media(max-width:690px){
+ #panel.authentication{width:min(94vw,460px);border-radius:20px}
+ .authShell{grid-template-columns:100%;min-height:0}
+ .authArt{height:clamp(88px,16dvh,145px);padding:0;align-items:center;justify-content:start;padding-inline-start:24px;background-image:linear-gradient(90deg,#082a1fc9,transparent 72%),url(reading-room.webp);background-position:center 52%}
+ [dir=rtl] .authArt{background-image:linear-gradient(-90deg,#082a1fc9,transparent 72%),url(reading-room.webp)}
+ .authArt span{font-size:31px;gap:6px}
+ .authArt img{width:32px;height:32px}
+ #panel .authForm{padding:24px;gap:16px}
+ .authIntro h3{font-size:34px;margin-bottom:6px}
+ .authIntro{margin:0}
+ .authInput{gap:8px;padding-inline-start:10px}
+ #authSubmit{margin-top:0}
+}
+@media(max-height:540px) and (max-width:690px){.authArt{display:none}#panel .authForm{padding-top:48px}}
+#panel .authForm{grid-template-columns:minmax(0,1fr);min-width:0}
+#panel .authForm>*{grid-column:1;min-width:0}
+#panel .authForm .authInput{display:flex}
+#panel .authForm .authSwitch{display:block}
+@media(max-width:690px){[dir=rtl] .authIntro h3{font-size:27px}}
+#panel .authInput input::placeholder{color:var(--muted);opacity:1}#panel .authInput{padding-inline-end:8px}#panel .authField{display:block}

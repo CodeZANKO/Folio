@@ -37,15 +37,63 @@ function profile(){
  if(account){
  pop('Account',el('strong','',account.email),el('p','','Your private shelf syncs across devices. Local files and history remain on this device.'),button('Refresh shelf',async()=>{await syncUser(account,true);msg.textContent='Shelf refreshed.'},'solid'),button('Sign out',async()=>{await client.auth.signOut({scope:'local'});await syncUser(null);panel.close()},'outline'),msg);return;
  }
- const f=el('form');f.innerHTML='<label>Email</label><input aria-label="Email" required type="email" autocomplete="email"><label>Password</label><input type="password" aria-label="Password" required minlength="8" autocomplete="current-password"><button class="solid">Sign in</button><button class="outline" value="new">Create account</button>';
- f.onsubmit=async e=>{
- e.preventDefault();const newUser=e.submitter?.value==='new',email=f.elements[0].value.trim(),password=f.elements[1].value;
- msg.textContent='Connecting…';const {data,error}=newUser?await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await client.auth.signInWithPassword({email,password});
- if(error){msg.textContent=error.message;return}
- if(!data.session){msg.textContent='Check your email to confirm your account. Return here to sign in.';return}
- await syncUser(data.user);panel.close();toast('Signed in');
+ const locale=$('#locale').value, tr=(en,ku,ar)=>locale==='ku'?ku:locale==='ar'?ar:en;
+ const login=tr('Sign in','چوونەژوورەوە','تسجيل الدخول'),create=tr('Create account','دروستکردنی هەژمار','إنشاء حساب');
+ const box=el('div','authShell');
+ box.innerHTML=`<div class="authArt" aria-hidden="true"><span dir="ltr"><img src="folio.png" alt="" width="38" height="38">Folio</span></div>
+ <form class="authForm">
+ <div class="authIntro"><h3 id="authTitle"></h3><p id="authSub"></p></div>
+ <div class="authField"><label for="loginEmail">${tr('Email address','ناونیشانی ئیمەیڵ','البريد الإلكتروني')}</label>
+ <div class="authInput"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+ <input type="email" id="loginEmail" name="email" placeholder="name@example.com" dir="ltr" required autocomplete="username" autocapitalize="none" spellcheck="false"></div></div>
+ <div class="authField"><label for="loginPassword">${tr('Password','وشەی نهێنی','كلمة المرور')}</label>
+ <div class="authInput"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+ <input id="loginPassword" name="password" type="password" required dir="auto" autocomplete="current-password" aria-describedby="authHint">
+ <button type="button" id="reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3 21 21"/></svg></button></div><p id="authHint"></p></div>
+ <p id="authStatus" role="status" aria-live="polite"></p>
+ <button class="solid" id="authSubmit" type="submit"></button>
+ <div class="authSwitch"><span></span> <button id="authMode" type="button"></button></div>
+ </form>`;
+ pop(login,box);panel.className='authentication';panel.setAttribute('aria-labelledby','authTitle');
+ const form=box.querySelector('form'),email=$('#loginEmail'),pw=$('#loginPassword'),reveal=$('#reveal'),submit=$('#authSubmit'),change=$('#authMode'),status=$('#authStatus');
+ let signup=false;
+ function visibility(show){
+ pw.type=show?'text':'password';
+ reveal.setAttribute('aria-label',show?tr('Hide password','شاردنەوەی وشەی نهێنی','إخفاء كلمة المرور'):tr('Show password','پیشاندانی وشەی نهێنی','إظهار كلمة المرور'));
+ $('#slash').style.display=show?'':'none';
+ }
+ function draw(){
+ visibility(false);pw.value='';pw.minLength=signup?8:1;pw.autocomplete=signup?'new-password':'current-password';
+ pw.placeholder=signup?tr('Choose a password','وشەیەکی نهێنی هەڵبژێرە','اختر كلمة مرور'):tr('Enter your password','وشەی نهێنی بنووسە','أدخل كلمة المرور');
+ $('#authHint').textContent=signup?tr('Use at least 8 characters.','لانیکەم ٨ پیت بەکاربهێنە.','استخدم ٨ أحرف على الأقل.'):'';
+ $('#authTitle').textContent=signup?tr('Join Folio','ببە بە ئەندامی فۆلیۆ','انضم إلى فوليو'):tr('Welcome back','بەخێربێیتەوە','أهلاً بعودتك');
+ $('#authSub').textContent=signup?tr('Create your private shelf and access it from any device.','ڕەفێکی تایبەت دروست بکە و لە هەر ئامێرێکەوە بەکاری بهێنە.','أنشئ رفّك الخاص وافتحه من أي جهاز.'):tr('Sign in to access your shelf and private books.','بچۆ ژوورەوە بۆ بینینی ڕەف و کتێبە تایبەتەکانت.','سجّل الدخول لفتح رفّك وكتبك الخاصة.');
+ submit.textContent=signup?create:login;
+ $('.authSwitch span').textContent=signup?tr('Already a member?','هەژمارت هەیە؟','لديك حساب؟'):tr('New to Folio?','تازەیت لە فۆلیۆ؟','جديد على فوليو؟');
+ change.textContent=signup?login:create;status.textContent='';
+ }
+ reveal.onclick=()=>visibility(pw.type==='password');
+ change.onclick=()=>{signup=!signup;draw();(email.value?pw:email).focus()};
+ form.oninput=()=>status.textContent='';
+ form.onsubmit=async e=>{
+ e.preventDefault();if(submit.disabled)return;
+ const busy=flag=>{for(const c of [submit,change,email,pw,reveal])c.disabled=flag;form.setAttribute('aria-busy',String(flag));submit.textContent=flag?tr('Please wait…','تکایە چاوەڕێ بکە…','يرجى الانتظار…'):signup?create:login};
+ visibility(false);busy(true);status.textContent='';status.className='';
+ try{
+ const credentials={email:email.value.trim(),password:pw.value};
+ const {data,error}=signup?await client.auth.signUp({...credentials,options:{emailRedirectTo:location.origin+location.pathname}}):await client.auth.signInWithPassword(credentials);
+ if(!box.isConnected||!panel.open)return;
+ if(error){
+ status.textContent=error.code==='invalid_credentials'?tr('Check your email and password and try again.','ئیمەیڵ و وشەی نهێنی بپشکنە و دووبارە هەوڵ بدەوە.','تحقق من بريدك وكلمة المرور وحاول مجدداً.'):error.message;
+ return;
+ }
+ if(!data.session){signup=false;draw();status.className='success';status.textContent=tr('Check your email to confirm your account, then sign in here.','ئیمەیڵەکەت بپشکنە و هەژمارەکەت پشتڕاست بکەوە، پاشان بچۆ ژوورەوە.','تحقق من بريدك لتأكيد الحساب ثم سجّل الدخول هنا.');return}
+ await syncUser(data.user);if(box.isConnected)panel.close();toast(tr('Signed in','چوویتە ژوورەوە','تم تسجيل الدخول'));
+ }catch{status.textContent=tr('Connection failed. Please try again.','پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵ بدەوە.','تعذر الاتصال. حاول مجدداً.')}
+ finally{busy(false)}
  };
- pop('Sign in',el('p','','Sync your shelf and save private documents. Guest bookmarks stay on this device.'),f,msg);
+ draw();stop=()=>{pw.value='';panel.setAttribute('aria-labelledby','heading');panel.classList.remove('authentication');if(location.hash==='#signin')history.replaceState(null,'',location.pathname+location.search)};
+ if(matchMedia('(min-width:700px)').matches)email.focus();
 }
 $('#profile').onclick=profile;
 async function reviews(b,info){
@@ -222,3 +270,9 @@ $('#scan').onclick=()=>{
  stop=()=>{closed=true;controls?.stop();video.srcObject?.getTracks().forEach(t=>t.stop())};
 };
 show('home');
+
+function openSignInLink(){
+ if(location.hash==='#signin'&&!panel.open)profile();
+}
+window.addEventListener('hashchange',openSignInLink);
+window.addEventListener('DOMContentLoaded',openSignInLink);
