@@ -1,0 +1,54 @@
+:root{--panel:#fff;--soft:#e7efe9;--muted:#51685d;--page:#fbfaf6}
+html{color-scheme:light}
+html.dark{color-scheme:dark;--ink:#edf5eb;--page:#10211f;--panel:#19312e;--line:#35524b;--soft:#24433e;--muted:#bed1c7;--accent:#ffa483}
+.dark body,.dark dialog{background:var(--page)}
+.dark #hero,.dark .frame{background:#233b36}
+.dark form,.dark #term,.dark .libraries select,.dark .mark,.dark .outline:hover,.dark .chips button:hover{background:var(--panel)}
+.dark .solid,.dark .mark[aria-pressed=true],.dark #pages button{background:#a7dcc1;color:#102b23}
+.dark p,.dark footer,.dark .author,.dark #notice,.dark #other,.dark #other a,.dark .catalogName{color:var(--muted)}
+.dark b,.dark .checkFiles,.dark .fileLink{background:var(--soft);color:var(--ink)}
+nav{gap:20px;flex-wrap:wrap;height:auto;padding:18px 0}
+.tools,.bar,.quick,.row,#health,.rail{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tools{margin-inline-start:auto;gap:8px}
+.tools select,.tools button{padding:8px 12px;border-radius:12px;font-size:14px}
+#night{font-size:23px;line-height:1;padding:6px}
+#hero{margin:22px 0 14px;padding:clamp(24px,3.2vw,42px)}
+#hero .art{width:30%}
+#scan{white-space:nowrap;padding:8px;font-size:13px;color:var(--muted)}
+.quick{justify-content:center;gap:9px 25px;margin:16px 0 30px;color:var(--muted);font-size:14px;font-weight:600}
+.catalogName{display:block;margin-top:6px;color:var(--muted);letter-spacing:.04em}
+#refine{margin-bottom:14px;font-size:14px}
+#health{gap:6px;margin:12px 0}
+#health span,.tag{font-size:12px;background:var(--soft);padding:5px 9px;border-radius:12px}
+#health .miss{background:transparent;border:1px dashed var(--line)}
+#panel{width:min(790px,96vw);padding:25px;max-height:93dvh;overflow:auto}
+.bar{justify-content:space-between;margin-bottom:20px;flex-wrap:nowrap}
+#dismiss{font:32px system-ui;flex:none}
+.bar h2{font-size:29px}
+#inside,.stack{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.row{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.row strong{flex:1;min-width:130px}
+dialog input:not([type=checkbox]),dialog select,dialog textarea{max-width:100%;min-width:0;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit}
+dialog form{display:grid;max-width:none;gap:12px;background:none;box-shadow:none}
+dialog p,dialog label{font-size:14px;margin:0}
+dialog textarea{width:100%;min-height:96px}
+dialog .outline{border-radius:10px;padding:9px 13px;font-weight:550}
+dialog .solid{padding:10px 15px}
+dialog h3{font-size:23px}
+dialog video,canvas{max-width:100%;height:auto;margin:auto}
+dialog section{border-top:1px solid var(--line);padding:14px 0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:50;background:#163e36;color:white;padding:14px 22px;border-radius:12px;max-width:90%}
+#panel.reading{width:min(1100px,98vw)}
+#paper{max-height:54dvh;overflow:auto;background:var(--panel);padding:18px;border-radius:12px;font:19px/1.75 Georgia;white-space:pre-wrap;overflow-wrap:anywhere}
+#paper canvas{display:block}
+#answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.rail{gap:8px}
+button:disabled{opacity:.55;cursor:default}
+[dir=rtl] .art{right:auto;left:2%;transform:translateY(-50%) scaleX(-1)}
+[dir=rtl] .brand{margin-right:0;margin-left:auto}
+[dir=rtl] .open{text-align:right}
+@media(max-width:900px){nav{gap:12px;font-size:14px}.brand{width:auto}.tools{gap:3px}.tools select,.tools button{padding:6px}#hero .art{width:22%}form#search{max-width:100%}}
+@media(max-width:720px){nav{justify-content:space-between;padding:10px 0;gap:10px 4px;font-size:13px}.tools{order:-1}.brand{order:-2;width:auto}.tools:after{content:none}nav:before{content:'';flex-basis:100%}.quick{gap:9px 16px;font-size:13px}#panel{padding:18px}#hero .art{display:none}#hero{padding:22px 16px}#scan{grid-column:1;grid-row:2}form#search .solid{grid-column:2;grid-row:2}#details{display:block}#details .frame{width:100px;margin:auto}nav button{white-space:normal}}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{letter-spacing:0;line-height:1.4}
+[dir=rtl] nav{font-size:14px}
+@media(max-width:720px){[dir=rtl] nav{font-size:12px}.tools .solid{white-space:nowrap}}

@@ -1,9 +1,15 @@
 # Folio
 [Open Folio](https://codezanko.github.io/Folio/)
 
-Search Open Library by keyword, title, author, subject or ISBN. Filter editions by language or free reading availability, sort results, and bookmark books in browser storage. The home collection links to Project Gutenberg. Check local copyright and borrowing conditions.
+Folio searches catalogs in parallel, tracks bookmarks, reads local PDF, text EPUB and TXT documents, and includes study and veterinary research tools. Catalog availability and publisher access vary. Public download links are checked where metadata is available. History records clicks, not completed transfers.
 
-Open index.html or serve the folder with any static web server. Search requires an internet connection. Search terms go to Open Library. Covers come from Open Library and Project Gutenberg. Clearing site data removes bookmarks.
+## Run
+Serve this directory over HTTPS or localhost. The service worker caches the reader interface. Choose Save offline inside Reader to keep a document on the device. Clearing site data removes local files and settings. To use the optional PDF finder extension, load this folder unpacked in Chrome and open the extension on a book page.
 
-## PDF finder
-Open pdf.html for direct PDF links or pages that allow cross-origin access. For an optional desktop Chrome extension, open chrome://extensions, enable Developer mode, choose Load unpacked and select this project folder. Click Scan current tab on the book page. Only save files you have permission to download. Protected viewers and hidden page images are unsupported.
+## Backend
+Supabase hosts authentication, shelf and reviews tables, private reading storage and the folio-catalog Edge Function. The configuration contains only public client credentials. Never add a service-role key. See the backend source files for policies and provider logic. Use a separate Supabase project when deploying a fork. Set the Auth site URL and redirect allowlist for your deployment. Email confirmation is handled by Supabase.
+
+## Limits
+Open Library has language and availability filters. Other sources use keyword search where field filters are unavailable. DOAB and OAPEN use OpenAlex indexing. PubMed is searched via Europe PMC. Google Books and Semantic Scholar sometimes return quota errors. Open an external catalog link if a service fails. EPUB reader shows chapter text. Scans without selectable text need manual text input to study. WebGPU AI is optional, needs a model download and may produce errors. Private uploads are limited to 25 MB. See About for data handling.
+
+The static bundle uses Supabase JS, ZXing Browser, fflate and PDF.js. Third-party licenses are in NOTICES.txt.

@@ -1,0 +1,28 @@
+(()=>{
+const words={
+'Discover':['گەڕان','استكشف'],'My shelf':['ڕەفەکەم','رفّي'],'Reader':['خوێنەر','القارئ'],'Vet library':['ڤێتەرنەری','البيطرة'],'History':['مێژوو','السجل'],'Sign in':['چوونەژوورەوە','دخول'],'Account':['هەژمار','الحساب'],'Sign out':['چوونەدەرەوە','تسجيل الخروج'],'Email':['ئیمەیڵ','البريد الإلكتروني'],'Password':['وشەی نهێنی','كلمة المرور'],'Create account':['دروستکردنی هەژمار','إنشاء حساب'],'Search in':['گەڕان لە','ابحث في'],'All libraries':['هەموو کتێبخانەکان','كل المكتبات'],'All fields':['هەموو خانەکان','كل الحقول'],'Title':['ناونیشان','العنوان'],'Author':['نووسەر','المؤلف'],'Subject':['بابەت','الموضوع'],'Search':['بگەڕێ','بحث'],'Search for a book…':['بەدوای کتێبێکدا بگەڕێ…','ابحث عن كتاب…'],'Search books and research papers, or scan an ISBN.':['بۆ کتێب و توێژینەوە بگەڕێ یان ISBN سکان بکە.','ابحث عن الكتب والأبحاث أو امسح رمز ISBN.'],'Find your next':['کتێبی داهاتووت','اكتشف كتابك'],'read.':['بدۆزەرەوە.','القادم.'],'Veterinary medicine':['پزیشکی ئاژەڵ','الطب البيطري'],'Anatomy':['ئەناتۆمی','التشريح'],'Fiction':['چیرۆک','الخيال'],'History ':['مێژوو','التاريخ'],'Programming':['بەرنامەسازی','البرمجة'],'PDF finder ↗':['گەڕان بۆ PDF','البحث عن PDF'],'For you':['بۆ تۆ','لك'],'Offline books':['کتێبە بێ ئینتەرنێتەکان','كتب بلا إنترنت'],'About':['دەربارە','حول'],'About the creator':['دەربارەی دروستکەر','عن المطوّر'],'FREE TO READ':['خوێندنەوەی بەخۆڕایی','للقراءة مجاناً'],'Classic essentials':['کتێبە کلاسیکییەکان','كتب كلاسيكية'],'Available downloads':['داگرتنە بەردەستەکان','متاح للتنزيل'],'Free to read':['خوێندنەوەی بەخۆڕایی','قراءة مجانية'],'All languages':['هەموو زمانەکان','كل اللغات'],'Newest':['نوێترین','الأحدث'],'Oldest':['کۆنترین','الأقدم'],'Relevance':['پەیوەندیداری','الصلة'],'↓ Download EPUB':['↓ داگرتنی EPUB','↓ تنزيل EPUB'],'↓ Check downloads':['↓ پشکنینی داگرتن','↓ تحقق من التنزيلات'],'Read online ↗':['خوێندنەوەی ئۆنلاین','اقرأ عبر الإنترنت'],'Read in Folio':['لە فۆلیۆ بخوێنەوە','اقرأ في فوليو'],'Save to shelf':['زیادکردن بۆ ڕەف','حفظ في الرف'],'Remove from shelf':['لابردن لە ڕەف','إزالة من الرف'],'View editions ↗':['وەشانەکان','عرض الطبعات'],'View on Archive ↗':['بینین لە ئەرشیف','عرض في الأرشيف'],'Open source ↗':['سەرچاوە','فتح المصدر'],'Ratings & reviews':['هەڵسەنگاندن و بۆچوون','التقييمات والمراجعات'],'Sign in to review':['بۆ هەڵسەنگاندن بچۆ ژوورەوە','سجّل الدخول للتقييم'],'Publish review':['بڵاوکردنەوەی بۆچوون','نشر المراجعة'],'No reviews yet':['هێشتا بۆچوون نییە','لا توجد مراجعات بعد'],'Read':['خوێندنەوە','اقرأ'],'Remove':['لابردن','إزالة'],'Save offline':['هەڵگرتن بۆ بێ ئینتەرنێت','حفظ بلا إنترنت'],'Private upload':['بارکردنی تایبەت','رفع خاص'],'Study tools':['ئامرازەکانی خوێندن','أدوات الدراسة'],'Ask':['بپرسە','اسأل'],'Summary':['پوختە','ملخص'],'Flashcards':['کارتی فێربوون','بطاقات المراجعة'],'Quiz':['تاقیکردنەوە','اختبار'],'Translate ↗':['وەرگێڕان','ترجمة'],'Ask about the text':['دەربارەی دەقەکە بپرسە','اسأل عن النص'],'Reveal answer':['وەڵام پیشان بدە','إظهار الإجابة'],'Start camera':['کردنەوەی کامێرا','تشغيل الكاميرا'],'Scan ISBN':['سکانی ISBN','مسح ISBN'],'Download history':['مێژووی داگرتن','سجل التنزيلات'],'Clear history':['سڕینەوەی مێژوو','مسح السجل'],'Veterinary library':['کتێبخانەی پزیشکی ئاژەڵ','مكتبة الطب البيطري'],'Animal anatomy':['ئەناتۆمی ئاژەڵ','تشريح الحيوان'],'Veterinary pathology':['نەخۆشیناسی ئاژەڵ','علم الأمراض البيطرية'],'Veterinary pharmacology':['دەرمانناسی ئاژەڵ','علم الأدوية البيطرية'],'Veterinary microbiology':['مایکرۆبایۆلۆجی ئاژەڵ','الأحياء الدقيقة البيطرية'],'Animal physiology':['فیزیۆلۆجی ئاژەڵ','فسيولوجيا الحيوان'],'Veterinary surgery':['نەشتەرگەری ئاژەڵ','الجراحة البيطرية'],'Veterinary research':['توێژینەوەی ڤێتەرنەری','البحوث البيطرية'],'Next page →':['لاپەڕەی دواتر','الصفحة التالية'],'← Previous':['پێشوو','السابق'],'Searching…':['گەڕان…','جارٍ البحث…'],'Private cloud files':['فایلە تایبەتەکان','الملفات السحابية الخاصة'],'Open a PDF, EPUB or TXT file. Files stay on your device unless you choose private upload.':['فایلی PDF، EPUB یان TXT بکەرەوە. تا بارکردنی تایبەت هەڵنەبژێریت فایلەکان لە ئامێرەکەت دەمێننەوە.','افتح ملف PDF أو EPUB أو TXT. تبقى الملفات على جهازك ما لم تختر الرفع الخاص.'],'Your rating and text will be public. Leave out personal details.':['هەڵسەنگاندن و نووسینەکەت گشتی دەبن. زانیاری تایبەت مەنووسە.','سيظهر تقييمك ونصك للجميع. تجنّب المعلومات الشخصية.']
+};
+const lang=$('#locale');lang.value=readKey('locale','en');
+const originals=new WeakMap();
+function apply(root){
+ const idx=['ku','ar'].indexOf(lang.value);
+ function tx(t){const s=t.trim();return idx<0?t:t.replace(s,Object.hasOwn(words,s)?words[s][idx]:s)}
+ function visit(n){
+ if(n.nodeType===3){
+ const last=originals.get(n),raw=last&&last.output===n.data?last.raw:n.data;
+ const output=tx(raw);originals.set(n,{raw,output});if(n.data!==output)n.data=output;return;
+ }
+ if(n.nodeType!==1||n.matches('script,style,svg,.title,.author,.cover,#answer,#paper,.files a,#heading[data-file],.reading h2'))return;
+ if(n.placeholder){n.dataset.original??=n.placeholder;n.placeholder=tx(n.dataset.original)}
+ for(const child of n.childNodes)visit(child)
+ }
+ visit(root)
+}
+function refresh(){
+ document.documentElement.lang=lang.value==='ku'?'ckb':lang.value;
+ document.documentElement.dir=lang.value==='en'?'ltr':'rtl';writeKey('locale',lang.value);apply(document.body);
+}
+document.querySelectorAll('.chips button').forEach(n=>n.dataset.topic=n.textContent);
+lang.onchange=refresh;refresh();
+new MutationObserver(changes=>{for(const change of changes)if(!change.target.closest('#paper,#answer,.cover,.title,.author'))for(const child of change.addedNodes)apply(child)}).observe(document.body,{childList:true,subtree:true});
+})();

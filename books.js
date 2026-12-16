@@ -14,19 +14,19 @@ const classics=[
 [120,'Treasure Island','Robert Louis Stevenson',1883]
 ].map(([id,title,author,year])=>({id:'pg'+id,pg:id,title,author,year}));
 let shelf=[],view='home',page=1,request,query='',mode='q';
-try{shelf=JSON.parse(localStorage.getItem('folio:shelf')||'[]').filter(b=>/^(ia:|doi:)|^pg\d+$|^OL\d+W$/.test(b.id))}catch{}
+try{shelf=JSON.parse(localStorage.getItem('folio:shelf')||'[]').filter(b=>b&&typeof b.title==='string'&&typeof b.id==='string')}catch{}
 const grid=$('#grid'),notice=$('#notice'),pages=$('#pages'),modal=$('dialog');
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 function button(label,fn,cls=''){
  const n=el('button',cls,label);n.onclick=fn;return n;
 }
 function external(label,url,cls=''){
- const n=el('a',cls,label);n.href=url;n.target='_blank';n.rel='noopener noreferrer';return n;
+ const n=el('a',cls,label);if(!/^https:\/\//i.test(url))return el('span','','Link unavailable');n.href=url;n.target='_blank';n.rel='noopener noreferrer';return n;
 }
 const saved=b=>shelf.some(x=>x.id===b.id);
 function toggle(b){
  shelf=saved(b)?shelf.filter(x=>x.id!==b.id):[b,...shelf];
- try{localStorage.setItem('folio:shelf',JSON.stringify(shelf))}
+ try{persistShelf(b)}
  catch{notice.textContent='Storage unavailable. Changes apply only until you reload.'}
  if(view==='shelf')show('shelf');else update();
 }
@@ -43,17 +43,17 @@ function cover(b){
  const frame=el('div','frame'),book=el('div','cover');
  book.style.setProperty('--tone',['#963f30','#25574c','#224969','#70547e','#835321'][b.title.length%5]);
  book.append(el('span','',b.title));frame.append(book);
- if(b.cover||b.pg||b.source==="ia"){
+ if(b.image||b.cover||b.pg||b.source==="ia"){
  const img=new Image();img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
  img.onerror=()=>img.remove();img.onload=()=>{if(img.naturalWidth<10)img.remove();else book.firstChild.remove()};
- img.src=b.source==='ia'?'https://archive.org/services/img/'+encodeURIComponent(b.ia):b.pg?'https://www.gutenberg.org/cache/epub/'+b.pg+'/pg'+b.pg+'.cover.medium.jpg':'https://covers.openlibrary.org/b/id/'+b.cover+'-M.jpg?default=false';
+ img.src=b.image?.startsWith('https://')?b.image:b.source==='ia'?'https://archive.org/services/img/'+encodeURIComponent(b.ia):b.pg?'https://www.gutenberg.org/cache/epub/'+b.pg+'/pg'+b.pg+'.cover.medium.jpg':'https://covers.openlibrary.org/b/id/'+b.cover+'-M.jpg?default=false';
  book.append(img);
  }
  return frame;
 }
 const fileCache=new Map();
 function epub(b){
- return external('↓ Download EPUB','https://www.gutenberg.org/ebooks/'+b.pg+'.epub3.images','fileLink');
+ return fileLink(b,'↓ Download EPUB','https://www.gutenberg.org/ebooks/'+b.pg+'.epub3.images','fileLink');
 }
 async function archiveFiles(id){
  if(!/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(id))return [];
@@ -83,7 +83,7 @@ async function downloads(b,box){
    if(!box.isConnected)return;
    if(!files.length)continue;
    box.replaceChildren(el('small','','INTERNET ARCHIVE'));
-   for(const file of files)box.append(external(file.label,file.url,'fileLink'));
+   for(const file of files)box.append(fileLink(b,file.label,file.url));
    box.append(external('View this edition ↗','https://archive.org/details/'+encodeURIComponent(id)));
    box.append(el('div','','If a PDF opens in your browser, use Save or Share to keep a copy.'));
    return;
@@ -101,9 +101,12 @@ function render(books){
  mark.dataset.id=b.id;mark.dataset.title=b.title;
  mark.innerHTML='<svg width="18" height="20" viewBox="0 0 20 22" aria-hidden="true"><path d="M4 2H16V20L10 16 4 20Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
  card.append(open,mark);
+ if(view==='search'||view==='shelf')card.append(el('small','catalogName',b.pg?'Gutenberg':names[b.source||'ol']));
+ card.dataset.id=b.id;
  if(b.pg)card.append(epub(b));
+ else if(b.pdf)card.append(fileLink(b,'↓ PDF',b.pdf));
  else if(b.ia)card.append(button('↓ Check downloads',()=>details(b),'checkFiles'));
- grid.append(card);
+ grid.append(card);if(b.ia)observeCard(card,b);
  }
  update();
 }
@@ -111,7 +114,10 @@ function details(b){
  const info=el('div'),actions=el('div','actions');
  info.append(el('small','',b.pg?'PROJECT GUTENBERG':names[b.source||'ol'].toUpperCase()),el('h3','',b.title),el('p','',b.author),
  el('p','',[b.year&&(b.source?'Year ':'First published ')+b.year,b.count&&b.count+(b.count===1?' edition':' editions'),b.access].filter(Boolean).join(' · ')));
- if(b.pg){
+ if(b.url&&!b.pg){
+ actions.append(external('Open source ↗',b.url,'solid'));
+ if(b.pdf)actions.append(fileLink(b,'↓ Download PDF',b.pdf));
+ }else if(b.pg){
  const url='https://www.gutenberg.org/ebooks/'+b.pg;
  actions.append(external('Read online ↗',url+'.html.images','solid'),epub(b));
  }else if(b.source==='cr'){
@@ -123,21 +129,22 @@ function details(b){
  if(b.ia)actions.append(external('Read on Archive ↗','https://archive.org/details/'+encodeURIComponent(b.ia),'outline'));
  }
  const save=button(saved(b)?'Remove from shelf':'Save to shelf',()=>{toggle(b);save.textContent=saved(b)?'Remove from shelf':'Save to shelf'},'outline');
- actions.append(save);info.append(actions);
+ actions.append(save);if(b.pg)actions.append(button('Read in Folio',()=>readClassic(b),'outline'));info.append(actions);
  if(b.ia){
   const box=el('div','files');box.setAttribute('role','status');info.append(box);downloads(b,box);
  }else if(!b.pg)info.append(el('p','',b.doi?'Access depends on the publisher.':'Reading and borrowing options vary by edition.'));
- $('#details').replaceChildren(cover(b),info);modal.showModal();
+ $('#details').replaceChildren(cover(b),info);reviews(b,info);modal.showModal();
 }
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 function show(next){
  request?.abort();view=next;
+ $('#refine').hidden=next!=='search';$('#filesOnly').checked=false;$('#health').replaceChildren();
  $('#home').classList.toggle('active',next==='home');
  $('#shelf').classList.toggle('active',next==='shelf');
  $('#hero').hidden=next==='shelf';$('#filters').hidden=next!=='search';
  $('#other').replaceChildren();pages.replaceChildren();notice.replaceChildren();grid.replaceChildren();
- $('#source').textContent=next==='home'?'FREE TO READ':next==='shelf'?'SAVED IN THIS BROWSER':'OPEN LIBRARY';
+ $('#source').textContent=next==='home'?'FREE TO READ':next==='shelf'?(window.folioAccount?'PRIVATE CLOUD SHELF':'SAVED IN THIS BROWSER'):'OPEN LIBRARY';
  $('h2').textContent=next==='home'?'Classic essentials':next==='shelf'?'My shelf':'Results for “'+query+'”';
  if(next==='home')render(classics);
  if(next==='shelf'){
@@ -193,56 +200,33 @@ library.onchange=()=>{
  sourceOptions();
  if(view==='search'&&$('#term').value.trim())$('#search').requestSubmit();
 };
-async function search(p=1){
- show('search');page=p;
- const source=library.value;
- $('#source').textContent=names[source].toUpperCase();
- $('#filters').hidden=source!=='ol';
- elsewhere();
- const controller=request=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),18000);
+async function openSearch(p,signal){
  const args=new URLSearchParams({[mode]:query,limit:24,page:p,fields:'key,title,author_name,cover_i,first_publish_year,edition_count,ebook_access,ia,public_scan_b'});
- if($('#language').value)args.set('language',$('#language').value);
- if($('#sort').value)args.set('sort',$('#sort').value);
- if($('#free').checked)args.set('public_scan_b','true');
- notice.textContent='Searching '+names[source]+'…';
- try{
- let books,total;
- if(source!=='ol'){
- ({books,total}=await catalog(source,p,controller.signal));
- }else{
- const r=await fetch('https://openlibrary.org/search.json?'+args,{signal:controller.signal});
+ if(library.value==='ol'&&$('#language').value)args.set('language',$('#language').value);
+ if(library.value==='ol'&&$('#sort').value)args.set('sort',$('#sort').value);
+ if(library.value==='ol'&&$('#free').checked)args.set('public_scan_b','true');
+ const r=await fetch('https://openlibrary.org/search.json?'+args,{signal:signal});
  if(!r.ok)throw Error(r.status);
  const data=await r.json();
- if(request!==controller||view!=='search')return;
+ let books,total;
  total=data.numFound;books=data.docs.filter(d=>/^\/works\/OL\d+W$/.test(d.key)).map(d=>({
  id:d.key.split('/').pop(),title:d.title||'Untitled',author:d.author_name?.slice(0,3).join(', ')||'Unknown author',
  year:d.first_publish_year,count:d.edition_count,cover:d.cover_i,
  access:({public:'Free to read',borrowable:'Borrowing available',printdisabled:'Restricted access'})[d.ebook_access],
  ia:d.ebook_access==='public'||d.public_scan_b===true?d.ia?.[0]:null,alternates:d.ia?.slice(1,3)}));
- }
- if(request!==controller||view!=='search')return;
- render(books);
- notice.textContent=books.length?total.toLocaleString()+' matches · Page '+p:'No matches. Try fewer words or remove a filter.';
- if(p>1)pages.append(button('← Previous',()=>go(p-1)));
- if(p*24<total && (source!=="cr"||p<416))pages.append(button('Next page →',()=>go(p+1)));
- }catch(err){
- if(request!==controller||view!=='search')return;
- notice.replaceChildren('The catalog is unavailable. ',button('Retry',()=>search(p),'outline'),' ',external('Search on Open Library ↗','https://openlibrary.org/search?'+args));
- }finally{clearTimeout(timeout)}
-}
+return {books,total}}
 function go(p){search(p);$('#catalog').scrollIntoView()}
 $('#search').onsubmit=e=>{
  e.preventDefault();query=$('#term').value.trim();mode=$('#mode').value;
  if(!query)return;
+ if(mode==='q')query=smart(query);
  const code=query.replace(/[\s-]/g,'');
  if(mode==='isbn'||(mode==='q'&&/^(\d{9}[\dXx]|\d{13})$/.test(code))){query=code;mode='isbn'}
  search();
 };
 document.querySelectorAll('.chips button').forEach(n=>n.onclick=()=>{
- $('#term').value=n.textContent;$('#mode').value=library.value==='cr'?'q':'subject';$('#search').requestSubmit()
+ $('#term').value=n.dataset.topic||n.textContent;$('#mode').value=['ol','ia'].includes(library.value)?'subject':'q';$('#search').requestSubmit()
 });
 $('#home').onclick=()=>{$('#search').reset();$('#free').checked=false;$('#sort').value=$('#language').value='';show('home')};
 $('#shelf').onclick=()=>show('shelf');
 $('#filters').onchange=()=>search();
-show('home');

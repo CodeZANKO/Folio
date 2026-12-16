@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="folio.png"><link rel="apple-touch-icon" href="folio.png"><meta name="theme-color" content="#163e36"><title>Folio — Book search & discovery</title>
-<link rel="stylesheet" href="books.css?v=lib2"><script defer src="books.js?v=lib2"></script>
-</head>
+<link rel="stylesheet" href="books.css?v=r20"><script defer src="books.js?v=r20"></script>
+<link rel="stylesheet" href="plus.css"><link rel="manifest" href="site.webmanifest"><script defer src="kit.js"></script><script defer src="config.js"></script><script defer src="plus.js"></script><script defer src="reader.js"></script><script defer src="translate.js"></script></head>
 <body>
 <header><nav><a class="brand" href="./"><img src="folio.png" width="36" height="36" alt="">Folio</a>
-<button id="home" class="active">Discover</button><button id="shelf">My shelf <b>0</b></button><a href="pdf.html">PDF finder ↗</a><a href="about.html">About</a></nav></header>
+<button id="home" class="active">Discover</button><button id="shelf">My shelf <b>0</b></button><button id="readerBtn">Reader</button><button id="vetBtn">Vet library</button><button id="historyBtn">History</button>
+<div class="tools"><select id="locale" aria-label="Interface language"><option value="en">EN</option><option value="ku">کوردی</option><option value="ar">العربية</option></select><button id="night" aria-label="Toggle dark mode">☾</button><button id="profile" class="solid">Sign in</button></div></nav></header><aside id="toast" role="status" hidden></aside>
 <main>
 <section id="hero">
 <svg class="art" viewBox="0 0 360 260" aria-hidden="true">
@@ -19,17 +20,17 @@
 <g transform="translate(29 93) rotate(-13)"><rect width="209" height="42" rx="8" fill="#e9ae48"/><path d="M203 6H94Q79 21 94 36H203Q195 21 203 6" fill="#fff8e8"/><path d="M16 3V39M23 3V39M39 21H68"/></g></g>
 <path fill="#c46237" d="M46 17L51 36 67 41 51 46 46 65 41 46 25 41 41 36ZM338 161L342 173 353 177 342 181 338 193 334 181 323 177 334 173Z"/>
 </svg>
-<small>THE BOOK EXPLORER</small><h1>Find your next <em>read.</em></h1>
-<p>Explore books by title, author, subject or ISBN.</p>
-<label class="libraries">Search in <select id="library"><option value="ol">Open Library</option><option value="ia">Internet Archive</option><option value="cr">Crossref Books</option></select></label>
-<form id="search"><select id="mode" aria-label="Search by"><option value="q">All fields</option><option value="title">Title</option><option value="author">Author</option><option value="subject">Subject</option><option value="isbn">ISBN</option></select><input id="term" type="search" placeholder="Search for a book…" aria-label="Search books" required maxlength="150" dir="auto"><button class="solid">Search</button></form>
+<small>FOLIO   /   DISCOVERY</small><h1>Find your next <em>read.</em></h1>
+<p>Search books and research papers, or scan an ISBN.</p>
+<label class="libraries">Search in <select id="library"><option value="all">All libraries</option><option value="ol">Open Library</option><option value="ia">Internet Archive</option><option value="cr">Crossref Books</option></select></label>
+<form id="search"><select id="mode" aria-label="Search by"><option value="q">All fields</option><option value="title">Title</option><option value="author">Author</option><option value="subject">Subject</option><option value="isbn">ISBN</option></select><input id="term" type="search" placeholder="Search for a book…" aria-label="Search books" required maxlength="150" dir="auto"><button id="scan" type="button" title="Scan an ISBN barcode" aria-label="Scan ISBN">▥ ISBN</button><button class="solid">Search</button></form>
 <div class="chips"><button>Veterinary medicine</button><button>Anatomy</button><button>Fiction</button><button>History</button><button>Programming</button></div>
 </section>
-<section id="catalog">
+<div class="quick"><a href="pdf.html">PDF finder ↗</a><button id="recommend">For you</button><button id="local">Offline books</button><a href="about.html">About</a></div><section id="catalog">
 <div class="heading"><div><small id="source"></small><h2></h2></div>
 <div id="filters" hidden><select id="language" aria-label="Book language"><option value="">All languages</option><option value="eng">English</option><option value="ara">Arabic</option><option value="kur">Kurdish</option><option value="tur">Turkish</option><option value="fre">French</option><option value="ger">German</option><option value="spa">Spanish</option></select><select id="sort" aria-label="Sort results"><option value="">Relevance</option><option value="new">Newest</option><option value="old">Oldest</option></select><label><input type="checkbox" id="free"> Free to read</label></div></div>
-<div id="other"></div><div id="notice" role="status"></div><div id="grid"></div><div id="pages"></div>
+<div id="refine" hidden><label><input id="filesOnly" type="checkbox"> <span>Available downloads</span></label><div id="health"></div></div><div id="other"></div><div id="notice" role="status"></div><div id="grid"></div><div id="pages"></div>
 </section>
 </main>
-<dialog><button id="close" aria-label="Close">×</button><div id="details"></div></dialog>
-<footer><a href="about.html">About the creator</a> · Open Library · Internet Archive · Crossref · Project Gutenberg · Shelf saved on this device</footer></body></html>
+<dialog id="detail"><button id="close" aria-label="Close">×</button><div id="details"></div></dialog>
+<dialog id="panel"><div class="bar"><h2 id="heading"></h2><button id="dismiss" aria-label="Close panel">×</button></div><div id="inside"></div></dialog><footer><a href="about.html">About the creator</a> · Open Library · Internet Archive · Crossref · Project Gutenberg · Private device shelf or account sync</footer></body></html>

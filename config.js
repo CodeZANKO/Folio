@@ -1,0 +1,1 @@
+const endpoint='https://ouhbceylcxhphxvqgzai.supabase.co',publishable='sb_publishable_AKtn_HAMDBckF5WyvJ6CFA_-i-1AzTJ',catalogJWT='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91aGJjZXlsY3hocGh4dnFnemFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTIyNjMsImV4cCI6MjExMjk4ODI2M30.oLcbFZVVey-zZ2aY6H6Lfpt9suBxG3U3G-iqJjh5lF0';
